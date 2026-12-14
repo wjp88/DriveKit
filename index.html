@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#284fe8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>DriveKit · California auto finance calculator</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rates.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <div class="logo"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" fill="#284fe8" rx="11"/><path d="M6 26 15 11h5l-9 15zm8 0 9-15h5l-9 15zm8 0 6-10 4 10z" fill="white"/></svg>DriveKit</div>
+  <div class="place"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>California</div>
+</div></header>
+<main class="wrap">
+<div class="row title"><h1>Auto finance calculator</h1>
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1 7"/></svg>Reset</button></div>
+<div class="layout">
+<section class="panel controls">
+  <div class="row"><h2>Loan details</h2>
+  <div class="toggle" id="style"><button aria-pressed="true">Sliders</button><button aria-pressed="false">Dials</button></div></div>
+  <div class="toggle" id="modes" role="group" aria-label="Calculate from">
+    <button aria-pressed="true">Vehicle price</button>
+    <button aria-pressed="false">Monthly payment</button>
+  </div>
+  <div id="fields"></div>
+  <div class="limits">
+    <button id="vehicleLimit">Vehicle price <strong></strong></button>
+    <button id="totalLimit">With tax &amp; fees <strong></strong></button>
+  </div>
+  <p id="downNote" aria-live="polite"></p>
+  <div class="credit">
+    <div id="creditLabel">Estimate APR by credit range <small>Optional</small></div>
+    <div id="tier" role="group" aria-labelledby="creditLabel" aria-describedby="tierNote">
+      <button value="23"><span class="rangeFace"><span>Building Credit</span><small>Under 580</small></span></button>
+      <button value="18"><span class="rangeFace"><span>Emerging Credit</span><small>580–669</small></span></button>
+      <button value="14"><span class="rangeFace"><span>Average</span><small>670–699</small></span></button>
+      <button value="11"><span class="rangeFace"><span>Good</span><small>700–739</small></span></button>
+      <button value="8"><span class="rangeFace"><span>Very Good</span><small>740–799</small></span></button>
+      <button value="excellent"><span class="rangeFace"><span>Excellent</span><small>800–850</small></span></button>
+      <button value="">Manual APR<small>Set your own</small></button>
+    </div>
+    <p id="tierNote" aria-live="polite"></p>
+  </div>
+  <div id="rateField"></div>
+  <div class="row"><label for="months">Loan term</label><div class="input"><input id="months" type="number" min="1" max="144" value="72">mo</div></div>
+  <div id="terms"></div>
+  <div class="tax">
+    <div class="row"><h2>California sales tax</h2><strong id="percent"></strong></div>
+    <div class="location">
+      <label>ZIP code <small>Optional</small><input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 95757"></label>
+      <label>Tax jurisdiction<select id="area"></select></label>
+    </div>
+    <p id="hint" aria-live="polite"></p>
+    <details><summary>Fees & custom tax rate</summary>
+      <div class="location">
+        <label>Non-taxable fees ($)<input type="number" id="fees" min="0" max="100000" value="0" step=".01"></label>
+        <label>Tax override (%)<input id="override" type="number" min="0" max="20" step=".001" placeholder="Automatic"></label>
+      </div>
+    </details>
+  </div>
+</section>
+<div class="results">
+<section class="payment">
+  <div class="lines" aria-hidden="true"></div>
+  <div class="paymentPair">
+  <div class="baseEstimate">
+  <h2 id="resultTitle">Estimated monthly payment</h2>
+  <div class="money" aria-live="polite"><strong id="payment"></strong><span id="unit"> /mo</span></div>
+  <div id="summary"></div>
+  </div>
+  <div class="coveredEstimate" aria-live="polite" aria-atomic="true">
+    <div><strong id="covered">—</strong><span id="coveredUnit" hidden> /mo</span></div>
+    <span>with <b>MaxCare</b></span>
+  </div>
+  </div>
+</section>
+<p id="error" role="alert" hidden></p>
+<section class="maxcare">
+  <div class="row">
+    <label for="maxcare">Estimated MaxCare</label>
+    <div class="input">$<input type="number" inputmode="decimal" id="maxcare" min="0" step=".01" placeholder="Optional" aria-describedby="careNote"></div>
+  </div>
+  <p id="careNote" role="status"></p>
+</section>
+<section class="panel compare">
+  <div class="row"><h2>Compare another car</h2><span id="delta"></span></div>
+  <div class="row"><button id="minus">−$1,000</button><div class="input">$<input aria-label="Comparison vehicle price" id="other" type="number" min="0" max="2000000" step=".01"></div><button id="plus">+$1,000</button></div>
+  <div class="row"><span id="comparisonLabel">New monthly payment</span><strong id="second"></strong></div>
+  <a id="shop" target="_blank" rel="noopener noreferrer" hidden>Find Cars in My Price Range →</a>
+</section>
+<section class="panel breakdown"><h2 id="costTitle">Cost breakdown</h2>
+<div id="costs"></div></section>
+</div>
+</div>
+<footer>
+<p>DriveKit splits the <a href="https://www.myfico.com/credit-education/what-is-a-fico-score">FICO score bands</a> into six illustrative ranges for base FICO Score 8. Lenders may use different scores and criteria. Excellent uses <a href="https://www.navyfederal.org/loans-cards/auto-loans/auto-rates.html">Navy Federal’s advertised minimum used-car APRs</a> as of December 14, 2026 for 12–84 months. Shorter and longer terms use the nearest published term as a proxy. Other tiers are illustrative assumptions.</p>
+<p>Estimates only. Fixed APR with equal monthly payments. Tax applies to the full vehicle price before cash down. Fees start at $0. Include taxable add-ons in the price and enter non-taxable fees separately.</p>
+<p>ZIP suggests a mailing city or county. Confirm the registration address using the <a href="https://maps.cdtfa.ca.gov/" target="_blank" rel="noopener">CDTFA address lookup</a>. Local rates effective October 1, 2026 from <a href="https://www.cdtfa.ca.gov/taxes-and-fees/rates.aspx">CDTFA</a>. California average from <a href="https://taxfoundation.org/data/all/state/sales-tax-rates/">Tax Foundation</a> (2026). ZIP data adapted from <a href="https://www.geonames.org/">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</footer>
+</main>
+</body></html>
